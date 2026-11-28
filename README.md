@@ -1,4 +1,4 @@
-# BrewLite
+# BrewLite - Assignment 1
 
 BrewLite is a mobile-first web app for ordering coffee at a counter. A customer browses the menu, chooses size and toppings, builds a cart, signs in, pays through a simulated Wallet or Card gateway, and sees the confirmation and order history. It is the course project for Assignment 1 (Software Engineering).
 
@@ -32,7 +32,7 @@ Design decisions and their reasons are in the [ADRs](docs/architecture/adr/).
 ## Repository structure
 
 ```text
-BrewLite_Cof/
+BrewLite-Assignment-1/
 |-- apps/
 |   |-- api/                 # NestJS API, Prisma schema/migrations/seed, tests, port 3001
 |   `-- web/                 # Next.js App Router, tests, port 3000
@@ -52,8 +52,8 @@ BrewLite_Cof/
 ## Quick start with Docker Compose (whole stack)
 
 ```powershell
-git clone https://github.com/Nghiaphan123/BrewLite_Cof.git
-cd BrewLite_Cof
+git clone https://github.com/Nghiaphan123/BrewLite-Assignment-1.git
+cd BrewLite-Assignment-1
 Copy-Item .env.example .env              # macOS/Linux: cp .env.example .env
 docker compose up --build -d             # builds and starts db, api, web
 docker compose ps                        # wait until api shows (healthy)
