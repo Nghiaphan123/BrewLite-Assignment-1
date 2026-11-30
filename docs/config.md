@@ -139,7 +139,7 @@ ERD Nhiệm vụ 1.0 gộp thiết kế năm thực thể với nhu cầu schema
 - **Không bao giờ commit:** `.env`, `.env.local`, bất kỳ tệp nào khớp với quy tắc env của `.gitignore`.
 - **`JWT_SECRET` dev:** chấp nhận được khi dùng một placeholder rõ ràng trong `.env` cục bộ (ví dụ `change-me-in-dev-only-32-chars-min`). **Không** chấp nhận được trong bất kỳ tệp được commit, ảnh chụp màn hình, hoặc mô tả PR. Nếu bạn dán một bản ghi terminal vào PR, hãy che nó đi.
 - **Xoay vòng:** nếu một bí mật thật từng bị commit, hãy coi nó đã bị rò rỉ — xoay vòng ngay lập tức và ghi lại trong nhật ký sự cố của `docs/working-agreement.md` (được tạo khi sự cố đầu tiên xảy ra, không phải trước đó).
-- **Production:** Giai đoạn 2+ (`docs/deployment.md`) định nghĩa cách bí mật production được tiêm vào. Tài liệu này chỉ bao gồm dev cục bộ.
+- **Production:** Assignment 1 chỉ chạy local và không có môi trường production. Tài liệu này chỉ bao gồm dev cục bộ. Cách cấp bí mật cho production (Render Environment, GitHub secrets) thuộc Assignment 2.
 
 ## 5. Giả định lập kế hoạch (từ bảng tính)
 
