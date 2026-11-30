@@ -1,0 +1,25 @@
+%% Payment processing flow - matches PaymentsService.processPayment.
+%% Mock outcome uses PAYMENT_MOCK_MODE on the HTTP route (internal mockMode input in tests).
+%% No real gateway call is made.
+%% On retry, PAYMENT_FAILED -> PENDING is validation-only; PENDING is not persisted separately.
+%% Out-of-stock rolls back the transaction and leaves the incoming order status unchanged.
+
+flowchart TD
+    A[POST /api/payments<br/>JWT required] --> B{Idempotency-Key present?}
+    B -- No --> C[400 IDEMPOTENCY_KEY_REQUIRED]
+    B -- Yes --> D{Key đã tồn tại?}
+    D -- Có, cùng body --> E[Trả lại response đã lưu]
+    D -- Có, khác body --> F[409 IDEMPOTENCY_CONFLICT]
+    D -- Chưa --> G[Chọn mock outcome từ<br/>PAYMENT_MOCK_MODE]
+    G --> H[Đọc đơn hàng và kiểm tra chủ sở hữu]
+    H -- Không tìm thấy / không thuộc caller --> I[404 ORDER_NOT_FOUND]
+    H -- Tìm thấy --> J{Order ở PENDING<br/>hoặc PAYMENT_FAILED?}
+    J -- Không --> K[409 INVALID_STATE_TRANSITION]
+    J -- Có --> L{Mock outcome?}
+    L -- Failure --> M[Order PAYMENT_FAILED<br/>không kiểm tra hoặc trừ stock]
+    M --> N[200 status PAYMENT_FAILED<br/>retryable: true]
+    L -- Success --> O{Còn đủ stock?}
+    O -- Không --> P[409 OUT_OF_STOCK<br/>giữ nguyên status hiện tại]
+    O -- Có --> Q[Transaction: trừ stock,<br/>cộng điểm và đặt order PAID]
+    Q --> R[200 status PAID]
+    N -. Retry cùng đơn, Idempotency-Key mới .-> A

@@ -1,0 +1,24 @@
+%% Order state flow - aligned with LEGAL_TRANSITIONS and service behavior.
+%% POST /orders creates the initial PENDING status.
+%% On retry, PAYMENT_FAILED -> PENDING is validated in memory; the database
+%% stores only the final status from the payment attempt, not intermediate PENDING.
+%% Staff transitions are validated by assertManualTransition.
+
+stateDiagram-v2
+    [*] --> PENDING : POST /api/orders (created)
+    PENDING --> PAID : thanh toán thành công
+    PENDING --> PAYMENT_FAILED : thanh toán lỗi
+    PAYMENT_FAILED --> PENDING : thử lại (bước kiểm tra, không ghi DB)
+    PAID --> PREPARING : barista nhận
+    PREPARING --> READY : pha xong
+    READY --> COMPLETED : giao khách
+    PENDING --> CANCELLED : hủy
+    PAYMENT_FAILED --> CANCELLED : hủy
+    PAID --> CANCELLED : hủy (trả kho, thu hồi điểm)
+    COMPLETED --> [*]
+    CANCELLED --> [*]
+
+    note right of PAYMENT_FAILED
+        Retry validates PAYMENT_FAILED -> PENDING -> final outcome.
+        Only the final payment status is persisted.
+    end note

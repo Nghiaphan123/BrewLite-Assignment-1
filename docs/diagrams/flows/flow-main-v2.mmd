@@ -1,0 +1,24 @@
+%% BrewLite customer flow - checked against the current web routes and API.
+%% Opening / redirects signed-out users to /login; /menu itself is public.
+%% Creating orders and paying require authentication.
+flowchart TD
+    A([Mở ứng dụng tại /]) --> B{Đã đăng nhập?}
+    B -- Chưa --> C[Đăng nhập /login]
+    B -- Rồi --> D[Xem menu]
+    C --> D
+    E([Mở trực tiếp /menu]) --> D
+    D --> F[Chọn sản phẩm]
+    F --> G[Chọn size và topping]
+    G --> H[Thêm vào giỏ]
+    H --> I[Xem giỏ và tổng tiền]
+    I --> J{Đã đăng nhập?}
+    J -- Chưa --> K[Đăng nhập /login]
+    J -- Rồi --> L[Tạo đơn PENDING]
+    K --> L
+    L --> M[Thanh toán]
+    M --> N{Kết quả thanh toán?}
+    N -- Thành công --> O[Xác nhận đơn PAID]
+    N -- Thất bại --> P[Giữ giỏ và đơn PAYMENT_FAILED]
+    P -. Thử lại cùng đơn, key mới .-> M
+    O --> Q([Nhận đồ uống])
+    H -. Mua thêm .-> F
