@@ -122,6 +122,15 @@ docker compose up --build -d
 - **Trình duyệt báo lỗi CORS:** đặt `CORS_ORIGIN` thành origin frontend chính xác (giao thức, host, và cổng), sau đó khởi động lại API (`docker compose up -d api`).
 - **Web hiển thị menu trống:** kiểm tra log API, seed sản phẩm, và xác minh URL API.
 
-## 9. Ghi chú production
+## 9. Không có bản production
 
-Runbook này chỉ nhắm đến phát triển cục bộ và demo học thuật. Triển khai công khai cần TLS, bí mật được quản lý, mạng cơ sở dữ liệu bị hạn chế, sao lưu, giám sát, tích hợp thanh toán thật, và cấu hình nền tảng production đã được review.
+**Assignment 1 chỉ chạy local, không có bản phát hành production.** Sản phẩm bàn giao là stack Docker Compose trong tài liệu này, chạy trên máy:
+
+| | Assignment 1 (local) |
+| --- | --- |
+| Web | `http://localhost:3000` |
+| API | `http://localhost:3001/api` |
+| Database | PostgreSQL trong Docker (volume `db-data`) |
+| CI/CD, hosting, URL công khai | Không có |
+
+Bản BrewLite được deploy lên Internet (CI/CD bằng GitHub Actions, web và API trên Render, có URL công khai) thuộc **[Assignment 2](https://github.com/Nghiaphan123/BrewLite-Assignment-2)**, xem `docs/deployment.md` §10 của repo đó. Lệnh `npm run db:deploy` (`prisma migrate deploy`) trong tài liệu này chỉ là lệnh áp dụng migration lên database local, không phải deploy lên server.

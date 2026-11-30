@@ -4,6 +4,8 @@ BrewLite is a mobile-first web app for ordering coffee at a counter. A customer 
 
 > **Status:** Sprint 3 (handover). All 10 backlog tasks are implemented: menu, product options, cart, orders, JWT auth, mock payment, confirmation and history, Docker Compose, and the order state machine with idempotent payments and stock control. The demo walkthrough is in [docs/demo-script.md](docs/demo-script.md).
 
+> **Local only, no production release.** Assignment 1 is delivered as a local Docker Compose stack (`http://localhost:3000` web, `http://localhost:3001/api` API, PostgreSQL in Docker). It has no CD workflow, no hosted service and no public URL. The deployed version of BrewLite, with CI/CD and a production URL on Render, is [Assignment 2](https://github.com/Nghiaphan123/BrewLite-Assignment-2).
+
 ## Features
 
 | Area          | What the user can do                                                                                                    |
