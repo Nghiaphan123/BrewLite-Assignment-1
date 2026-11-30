@@ -8,7 +8,7 @@
 
 ## Context
 
-BrewLite is a NestJS API with a Next.js web client. The API surface is spread across controllers under `apps/api/src/modules/` and a root application controller. The API contract must document the routes that exist in the codebase, not only the original six endpoints from the assignment.
+BrewLite is a NestJS API with a Next.js web client. The API surface is spread across controllers under [`apps/api/src/modules/`](../../../apps/api/src/modules/) and a root application controller. The API contract must document the routes that exist in the codebase, not only the original six endpoints from the assignment.
 
 The API uses a single `/api` global prefix, JWT authentication for protected routes, an optional admin role guard, JSON request and response bodies, and a shared exception filter.
 
@@ -30,14 +30,14 @@ Route ownership is:
 
 | Area | Controller |
 |---|---|
-| Application root | `apps/api/src/app.controller.ts` |
-| Authentication | `apps/api/src/modules/auth/auth.controller.ts` |
-| Products | `apps/api/src/modules/products/products.controller.ts` |
-| Saved cart | `apps/api/src/modules/cart/cart.controller.ts` |
-| Orders | `apps/api/src/modules/orders/orders.controller.ts` |
-| Payments | `apps/api/src/modules/payments/payments.controller.ts` |
-| Promotions | `apps/api/src/modules/promotions/promotions.controller.ts` |
-| Administration | `apps/api/src/modules/admin/admin.controller.ts` |
+| Application root | [`apps/api/src/app.controller.ts`](../../../apps/api/src/app.controller.ts) |
+| Authentication | [`apps/api/src/modules/auth/auth.controller.ts`](../../../apps/api/src/modules/auth/auth.controller.ts) |
+| Products | [`apps/api/src/modules/products/products.controller.ts`](../../../apps/api/src/modules/products/products.controller.ts) |
+| Saved cart | [`apps/api/src/modules/cart/cart.controller.ts`](../../../apps/api/src/modules/cart/cart.controller.ts) |
+| Orders | [`apps/api/src/modules/orders/orders.controller.ts`](../../../apps/api/src/modules/orders/orders.controller.ts) |
+| Payments | [`apps/api/src/modules/payments/payments.controller.ts`](../../../apps/api/src/modules/payments/payments.controller.ts) |
+| Promotions | [`apps/api/src/modules/promotions/promotions.controller.ts`](../../../apps/api/src/modules/promotions/promotions.controller.ts) |
+| Administration | [`apps/api/src/modules/admin/admin.controller.ts`](../../../apps/api/src/modules/admin/admin.controller.ts) |
 
 ### C2 — Existing endpoint inventory
 
@@ -45,33 +45,33 @@ The following table is the complete route inventory found in the API controllers
 
 | Method | Full path | Method explanation | Auth setting | Auth explanation | Target file and function |
 |---|---|---|---|---|---|
-| `GET` | `/api` | Retrieves the root application response. It is not a health-check endpoint. | Public | No JWT guard or admin guard is applied. | `apps/api/src/app.controller.ts` — `AppController.getHello()` |
-| `GET` | `/api/auth/me` | Retrieves the profile belonging to the currently authenticated user. | JWT | `JwtAuthGuard` validates the bearer token and supplies `req.user.id`. | `apps/api/src/modules/auth/auth.controller.ts` — `AuthController.me()` |
-| `PATCH` | `/api/auth/password` | Partially updates the authenticated user's password. | JWT | `JwtAuthGuard` is required; the route changes only the current user's account. | `apps/api/src/modules/auth/auth.controller.ts` — `AuthController.changePassword()` |
-| `POST` | `/api/auth/register` | Creates a new user account from the JSON body. | Public | No authentication is required to register. | `apps/api/src/modules/auth/auth.controller.ts` — `AuthController.register()` |
-| `POST` | `/api/auth/login` | Authenticates credentials and creates a login response containing an access token. | Public | No existing JWT is required; credentials are validated in the body. | `apps/api/src/modules/auth/auth.controller.ts` — `AuthController.login()` |
-| `GET` | `/api/products` | Retrieves the complete product list. | Public | No JWT guard or admin guard is applied. | `apps/api/src/modules/products/products.controller.ts` — `ProductsController.list()` |
-| `GET` | `/api/products/:id` | Retrieves one product identified by `:id`. | Public | No JWT guard or admin guard is applied. | `apps/api/src/modules/products/products.controller.ts` — `ProductsController.findOne()` |
-| `GET` | `/api/cart` | Retrieves the saved cart for the authenticated user. | JWT | `JwtAuthGuard` supplies `req.user.id`; the cart belongs to that user. | `apps/api/src/modules/cart/cart.controller.ts` — `CartController.get()` |
-| `PUT` | `/api/cart` | Replaces the authenticated user's entire saved cart. | JWT | `JwtAuthGuard` supplies `req.user.id`; the route cannot target another user's cart. | `apps/api/src/modules/cart/cart.controller.ts` — `CartController.replace()` |
-| `POST` | `/api/orders` | Creates a new order for the authenticated user. | JWT | `JwtAuthGuard` is required; the route derives the owner from `req.user.id`. | `apps/api/src/modules/orders/orders.controller.ts` — `OrdersController.createOrder()` |
-| `GET` | `/api/orders/me` | Retrieves all orders belonging to the authenticated user. | JWT | `JwtAuthGuard` supplies `req.user.id`; no cross-user listing is allowed. | `apps/api/src/modules/orders/orders.controller.ts` — `OrdersController.listMine()` |
-| `GET` | `/api/orders/:code` | Retrieves one order using its human-readable `:code`. | JWT | `JwtAuthGuard` is required; the order must belong to `req.user.id`. | `apps/api/src/modules/orders/orders.controller.ts` — `OrdersController.findByCode()` |
-| `POST` | `/api/orders/:id/transition` | Performs a staff order-state transition using `:id` and the `next` body field. | JWT + Admin | `JwtAuthGuard` and `AdminGuard` are both applied at method level. | `apps/api/src/modules/orders/orders.controller.ts` — `OrdersController.transitionOrder()` |
-| `POST` | `/api/payments` | Creates or replays a payment operation for an order. | JWT | `JwtAuthGuard` is required; the order must belong to `req.user.id`. `Idempotency-Key` is also required. | `apps/api/src/modules/payments/payments.controller.ts` — `PaymentsController.createPayment()` |
-| `POST` | `/api/promotions/validate` | Calculates a promotion discount from `code` and `subtotal` without mutating data. | Public | No JWT guard or admin guard is applied. | `apps/api/src/modules/promotions/promotions.controller.ts` — `PromotionsController.validate()` |
-| `GET` | `/api/admin/products` | Retrieves products for the administration interface. | JWT + Admin | `JwtAuthGuard` validates login, then `AdminGuard` requires the admin role. | `apps/api/src/modules/admin/admin.controller.ts` — `AdminController.listProducts()` |
-| `PATCH` | `/api/admin/products/:id/stock` | Partially updates the stock for the product identified by `:id`. | JWT + Admin | Both JWT and admin-role guards are required by the `AdminController`. | `apps/api/src/modules/admin/admin.controller.ts` — `AdminController.updateProductStock()` |
-| `GET` | `/api/admin/toppings` | Retrieves toppings for the administration interface. | JWT + Admin | Both JWT and admin-role guards are required by the `AdminController`. | `apps/api/src/modules/admin/admin.controller.ts` — `AdminController.listToppings()` |
-| `PATCH` | `/api/admin/toppings/:id/stock` | Partially updates the stock for the topping identified by `:id`. | JWT + Admin | Both JWT and admin-role guards are required by the `AdminController`. | `apps/api/src/modules/admin/admin.controller.ts` — `AdminController.updateToppingStock()` |
-| `PATCH` | `/api/admin/toppings/:id/price` | Partially updates the price for the topping identified by `:id`. | JWT + Admin | Both JWT and admin-role guards are required by the `AdminController`. | `apps/api/src/modules/admin/admin.controller.ts` — `AdminController.updateToppingPrice()` |
-| `GET` | `/api/admin/users` | Retrieves users for administration. | JWT + Admin | Both JWT and admin-role guards are required by the `AdminController`. | `apps/api/src/modules/admin/admin.controller.ts` — `AdminController.listUsers()` |
-| `PATCH` | `/api/admin/users/:id/block` | Updates the blocked state of the user identified by `:id`. | JWT + Admin | Both JWT and admin-role guards are required by the `AdminController`. | `apps/api/src/modules/admin/admin.controller.ts` — `AdminController.setUserBlocked()` |
-| `GET` | `/api/admin/promotions` | Retrieves promotions for administration. | JWT + Admin | Both JWT and admin-role guards are required by the `AdminController`. | `apps/api/src/modules/admin/admin.controller.ts` — `AdminController.listPromotions()` |
-| `POST` | `/api/admin/promotions` | Creates a promotion from the JSON body. | JWT + Admin | Both JWT and admin-role guards are required by the `AdminController`. | `apps/api/src/modules/admin/admin.controller.ts` — `AdminController.createPromotion()` |
-| `PATCH` | `/api/admin/promotions/:id/active` | Updates whether the promotion identified by `:id` is active. | JWT + Admin | Both JWT and admin-role guards are required by the `AdminController`. | `apps/api/src/modules/admin/admin.controller.ts` — `AdminController.setPromotionActive()` |
-| `GET` | `/api/admin/orders` | Retrieves orders for the administration interface. | JWT + Admin | Both JWT and admin-role guards are required by the `AdminController`. | `apps/api/src/modules/admin/admin.controller.ts` — `AdminController.listOrders()` |
-| `PATCH` | `/api/admin/orders/:id/status` | Partially updates the status of the order identified by `:id`. | JWT + Admin | Both JWT and admin-role guards are required by the `AdminController`. | `apps/api/src/modules/admin/admin.controller.ts` — `AdminController.updateOrderStatus()` |
+| `GET` | `/api` | Retrieves the root application response. It is not a health-check endpoint. | Public | No JWT guard or admin guard is applied. | [`apps/api/src/app.controller.ts`](../../../apps/api/src/app.controller.ts) — `AppController.getHello()` |
+| `GET` | `/api/auth/me` | Retrieves the profile belonging to the currently authenticated user. | JWT | `JwtAuthGuard` validates the bearer token and supplies `req.user.id`. | [`apps/api/src/modules/auth/auth.controller.ts`](../../../apps/api/src/modules/auth/auth.controller.ts) — `AuthController.me()` |
+| `PATCH` | `/api/auth/password` | Partially updates the authenticated user's password. | JWT | `JwtAuthGuard` is required; the route changes only the current user's account. | [`apps/api/src/modules/auth/auth.controller.ts`](../../../apps/api/src/modules/auth/auth.controller.ts) — `AuthController.changePassword()` |
+| `POST` | `/api/auth/register` | Creates a new user account from the JSON body. | Public | No authentication is required to register. | [`apps/api/src/modules/auth/auth.controller.ts`](../../../apps/api/src/modules/auth/auth.controller.ts) — `AuthController.register()` |
+| `POST` | `/api/auth/login` | Authenticates credentials and creates a login response containing an access token. | Public | No existing JWT is required; credentials are validated in the body. | [`apps/api/src/modules/auth/auth.controller.ts`](../../../apps/api/src/modules/auth/auth.controller.ts) — `AuthController.login()` |
+| `GET` | `/api/products` | Retrieves the complete product list. | Public | No JWT guard or admin guard is applied. | [`apps/api/src/modules/products/products.controller.ts`](../../../apps/api/src/modules/products/products.controller.ts) — `ProductsController.list()` |
+| `GET` | `/api/products/:id` | Retrieves one product identified by `:id`. | Public | No JWT guard or admin guard is applied. | [`apps/api/src/modules/products/products.controller.ts`](../../../apps/api/src/modules/products/products.controller.ts) — `ProductsController.findOne()` |
+| `GET` | `/api/cart` | Retrieves the saved cart for the authenticated user. | JWT | `JwtAuthGuard` supplies `req.user.id`; the cart belongs to that user. | [`apps/api/src/modules/cart/cart.controller.ts`](../../../apps/api/src/modules/cart/cart.controller.ts) — `CartController.get()` |
+| `PUT` | `/api/cart` | Replaces the authenticated user's entire saved cart. | JWT | `JwtAuthGuard` supplies `req.user.id`; the route cannot target another user's cart. | [`apps/api/src/modules/cart/cart.controller.ts`](../../../apps/api/src/modules/cart/cart.controller.ts) — `CartController.replace()` |
+| `POST` | `/api/orders` | Creates a new order for the authenticated user. | JWT | `JwtAuthGuard` is required; the route derives the owner from `req.user.id`. | [`apps/api/src/modules/orders/orders.controller.ts`](../../../apps/api/src/modules/orders/orders.controller.ts) — `OrdersController.createOrder()` |
+| `GET` | `/api/orders/me` | Retrieves all orders belonging to the authenticated user. | JWT | `JwtAuthGuard` supplies `req.user.id`; no cross-user listing is allowed. | [`apps/api/src/modules/orders/orders.controller.ts`](../../../apps/api/src/modules/orders/orders.controller.ts) — `OrdersController.listMine()` |
+| `GET` | `/api/orders/:code` | Retrieves one order using its human-readable `:code`. | JWT | `JwtAuthGuard` is required; the order must belong to `req.user.id`. | [`apps/api/src/modules/orders/orders.controller.ts`](../../../apps/api/src/modules/orders/orders.controller.ts) — `OrdersController.findByCode()` |
+| `POST` | `/api/orders/:id/transition` | Performs a staff order-state transition using `:id` and the `next` body field. | JWT + Admin | `JwtAuthGuard` and `AdminGuard` are both applied at method level. | [`apps/api/src/modules/orders/orders.controller.ts`](../../../apps/api/src/modules/orders/orders.controller.ts) — `OrdersController.transitionOrder()` |
+| `POST` | `/api/payments` | Creates or replays a payment operation for an order. | JWT | `JwtAuthGuard` is required; the order must belong to `req.user.id`. `Idempotency-Key` is also required. | [`apps/api/src/modules/payments/payments.controller.ts`](../../../apps/api/src/modules/payments/payments.controller.ts) — `PaymentsController.createPayment()` |
+| `POST` | `/api/promotions/validate` | Calculates a promotion discount from `code` and `subtotal` without mutating data. | Public | No JWT guard or admin guard is applied. | [`apps/api/src/modules/promotions/promotions.controller.ts`](../../../apps/api/src/modules/promotions/promotions.controller.ts) — `PromotionsController.validate()` |
+| `GET` | `/api/admin/products` | Retrieves products for the administration interface. | JWT + Admin | `JwtAuthGuard` validates login, then `AdminGuard` requires the admin role. | [`apps/api/src/modules/admin/admin.controller.ts`](../../../apps/api/src/modules/admin/admin.controller.ts) — `AdminController.listProducts()` |
+| `PATCH` | `/api/admin/products/:id/stock` | Partially updates the stock for the product identified by `:id`. | JWT + Admin | Both JWT and admin-role guards are required by the `AdminController`. | [`apps/api/src/modules/admin/admin.controller.ts`](../../../apps/api/src/modules/admin/admin.controller.ts) — `AdminController.updateProductStock()` |
+| `GET` | `/api/admin/toppings` | Retrieves toppings for the administration interface. | JWT + Admin | Both JWT and admin-role guards are required by the `AdminController`. | [`apps/api/src/modules/admin/admin.controller.ts`](../../../apps/api/src/modules/admin/admin.controller.ts) — `AdminController.listToppings()` |
+| `PATCH` | `/api/admin/toppings/:id/stock` | Partially updates the stock for the topping identified by `:id`. | JWT + Admin | Both JWT and admin-role guards are required by the `AdminController`. | [`apps/api/src/modules/admin/admin.controller.ts`](../../../apps/api/src/modules/admin/admin.controller.ts) — `AdminController.updateToppingStock()` |
+| `PATCH` | `/api/admin/toppings/:id/price` | Partially updates the price for the topping identified by `:id`. | JWT + Admin | Both JWT and admin-role guards are required by the `AdminController`. | [`apps/api/src/modules/admin/admin.controller.ts`](../../../apps/api/src/modules/admin/admin.controller.ts) — `AdminController.updateToppingPrice()` |
+| `GET` | `/api/admin/users` | Retrieves users for administration. | JWT + Admin | Both JWT and admin-role guards are required by the `AdminController`. | [`apps/api/src/modules/admin/admin.controller.ts`](../../../apps/api/src/modules/admin/admin.controller.ts) — `AdminController.listUsers()` |
+| `PATCH` | `/api/admin/users/:id/block` | Updates the blocked state of the user identified by `:id`. | JWT + Admin | Both JWT and admin-role guards are required by the `AdminController`. | [`apps/api/src/modules/admin/admin.controller.ts`](../../../apps/api/src/modules/admin/admin.controller.ts) — `AdminController.setUserBlocked()` |
+| `GET` | `/api/admin/promotions` | Retrieves promotions for administration. | JWT + Admin | Both JWT and admin-role guards are required by the `AdminController`. | [`apps/api/src/modules/admin/admin.controller.ts`](../../../apps/api/src/modules/admin/admin.controller.ts) — `AdminController.listPromotions()` |
+| `POST` | `/api/admin/promotions` | Creates a promotion from the JSON body. | JWT + Admin | Both JWT and admin-role guards are required by the `AdminController`. | [`apps/api/src/modules/admin/admin.controller.ts`](../../../apps/api/src/modules/admin/admin.controller.ts) — `AdminController.createPromotion()` |
+| `PATCH` | `/api/admin/promotions/:id/active` | Updates whether the promotion identified by `:id` is active. | JWT + Admin | Both JWT and admin-role guards are required by the `AdminController`. | [`apps/api/src/modules/admin/admin.controller.ts`](../../../apps/api/src/modules/admin/admin.controller.ts) — `AdminController.setPromotionActive()` |
+| `GET` | `/api/admin/orders` | Retrieves orders for the administration interface. | JWT + Admin | Both JWT and admin-role guards are required by the `AdminController`. | [`apps/api/src/modules/admin/admin.controller.ts`](../../../apps/api/src/modules/admin/admin.controller.ts) — `AdminController.listOrders()` |
+| `PATCH` | `/api/admin/orders/:id/status` | Partially updates the status of the order identified by `:id`. | JWT + Admin | Both JWT and admin-role guards are required by the `AdminController`. | [`apps/api/src/modules/admin/admin.controller.ts`](../../../apps/api/src/modules/admin/admin.controller.ts) — `AdminController.updateOrderStatus()` |
 
 `GET /api/health` is **not implemented** in the current source. The root route is `GET /api`, and it currently returns `"Hello World!"`.
 
@@ -191,5 +191,5 @@ When a controller or route annotation changes:
 
 - [API Contract](../api-contract.md) — endpoint-specific payload examples
 - [ADR 0004](0004-payment-mock-and-order-lifecycle.md) — payment and order lifecycle rules
-- `apps/api/src/main.ts` — global prefix, validation pipe, CORS, and exception filter
-- `apps/api/src/**/*.controller.ts` — route declarations
+- [`apps/api/src/main.ts`](../../../apps/api/src/main.ts) — global prefix, validation pipe, CORS, and exception filter
+- [`apps/api/src/**/*.controller.ts`](../../../apps/api/src/) — route declarations
